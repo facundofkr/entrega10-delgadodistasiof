@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda de Instrumentos Musicales</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="js/main.js" defer></script>
+</head>
+<body>
+    <header class="encabezado">
+        <h1>Instrumentos Musicales "El Batero Loco"</h1>
+        <p>Creado por F. Delgado Di Stasio -Coderhouse-</p>
+    </header>
+
+    <main class="contenedor-principal">
+        <section id="banner-promo" class="banner-promo oculto">
+            <div class="contenido-promo">
+                <strong id="titulo-promo"></strong>
+                <p id="texto-promo"></p>
+            </div>
+            <button type="button" id="btn-cerrar-promo" class="btn-secundario">Cerrar</button>
+        </section>
+
+        <section class="tarjeta-seccion">
+            <h2>Agregar o actualizar instrumento</h2>
+            <form id="formulario-instrumento" class="formulario">
+                <div class="campo">
+                    <label for="input-nombre">Nombre del instrumento</label>
+                    <input
+                        type="text"
+                        id="input-nombre"
+                        placeholder="Ej: Batería Acústica o Bajo 5 Cuerdas"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="select-categoria">Categoría</label>
+                    <select id="select-categoria">
+                        <option value="1">Batería</option>
+                        <option value="2">Bajo</option>
+                        <option value="3">Guitarra</option>
+                        <option value="4">Violín</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="input-precio">Precio ($)</label>
+                    <input
+                        type="number"
+                        id="input-precio"
+                        min="1"
+                        placeholder="Ej: 450000"
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="input-stock">Stock</label>
+                    <input
+                        type="number"
+                        id="input-stock"
+                        min="1"
+                        max="100"
+                        placeholder="Ej: 5"
+                    >
+                </div>
+
+                <button type="submit" id="btn-guardar" class="btn-primario">+ Agregar instrumento</button>
+            </form>
+
+            <div id="mensaje-feedback" class="feedback feedback-info">
+                Conectando con la base de datos de instrumentos...
+            </div>
+        </section>
+
+        <section class="tarjeta-seccion">
+            <div class="barra-superior">
+                <h2>Resumen de la tienda</h2>
+                <button type="button" id="btn-restablecer" class="btn-secundario">Restablecer datos</button>
+            </div>
+            <div id="panel-estadisticas" class="grilla-estadisticas"></div>
+        </section>
+
+        <section class="tarjeta-seccion">
+            <div class="barra-superior">
+                <h2>Catálogo de instrumentos</h2>
+                <div class="controles-filtro">
+                    <input
+                        type="text"
+                        id="input-busqueda"
+                        placeholder="Buscar por nombre, categoría o ID (Esc limpia)..."
+                        autocomplete="off"
+                    >
+                    <input
+                        type="number"
+                        id="input-precio-maximo"
+                        min="1"
+                        placeholder="Precio máx."
+                    >
+                    <button type="button" id="btn-limpiar-filtros" class="btn-secundario">Limpiar</button>
+                </div>
+            </div>
+
+            <div id="estado-carga" class="estado-carga oculto">
+                Cargando productos desde la base de datos...
+            </div>
+            <div id="contenedor-instrumentos" class="grilla-instrumentos"></div>
+        </section>
+
+        <section class="tarjeta-seccion">
+            <div class="barra-superior">
+                <h2>Carrito de compras</h2>
+                <div class="controles-carrito">
+                    <input
+                        type="text"
+                        id="input-cupon"
+                        class="input-cupon"
+                        placeholder="Cupón (ej: BATERO10)"
+                        autocomplete="off"
+                    >
+                    <button type="button" id="btn-aplicar-cupon" class="btn-primario">Aplicar cupón</button>
+                    <button type="button" id="btn-finalizar-compra" class="btn-exito">Finalizar compra</button>
+                    <button type="button" id="btn-vaciar-carrito" class="btn-peligro">Vaciar carrito</button>
+                </div>
+            </div>
+
+            <div id="contenedor-carrito" class="lista-carrito"></div>
+            <div id="resumen-carrito" class="resumen-carrito"></div>
+        </section>
+
+        <section class="tarjeta-seccion">
+            <h2>Historial reciente de actividad</h2>
+            <ul id="lista-historial" class="lista-historial"></ul>
+        </section>
+    </main>
+</body>
+</html>
