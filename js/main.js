@@ -3,9 +3,9 @@ const urlCatalogoJson = "./data/instrumentos.json";
 const claveCatalogo = "bateroLocoCatalogoFinal";
 const claveCarrito = "bateroLocoCarritoFinal";
 const claveHistorial = "bateroLocoHistorialFinal";
-const codigoCuponValido = "BATERO10";
-const porcentajeCupon = 10;
-const cotizacionDolarHoy = 1200;
+const codigoCuponValido = "BATERO20";
+const porcentajeCupon = 20;
+const cotizacionDolarHoy = 1700;
 const historialBase = ["Batería", "Bajo", "Guitarra", "Violín", "Accesorios"];
 
 // Definición de la clase Instrumento
