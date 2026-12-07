@@ -130,8 +130,8 @@ const mostrarAlertaModal = (titulo, texto, icono) =>
         icon: icono,
         confirmButtonText: "Aceptar",
         confirmButtonColor: "#3b82f6",
-        background: "#1e293b",
-        color: "#f1f5f9"
+        background: "#e6e3e3",
+        color: "#000407"
     });
 
 const confirmarAccionModal = (titulo, texto, textoConfirmar) =>
@@ -144,8 +144,8 @@ const confirmarAccionModal = (titulo, texto, textoConfirmar) =>
         cancelButtonText: "Cancelar",
         confirmButtonColor: "#ef4444",
         cancelButtonColor: "#475569",
-        background: "#1e293b",
-        color: "#f1f5f9"
+        background: "#e6e3e3",
+        color: "#000407"
     });
 
 // Consumo de JSON local con Fetch API, promesas y persistencia en localStorage
@@ -525,6 +525,12 @@ function manejarEnvioFormulario(event) {
     if (instrumentoExistente !== null) {
         instrumentoExistente.precio = precio;
         instrumentoExistente.agregarStock(stock);
+
+        const itemEnCarrito = carritoCompras.find((item) => item.id === instrumentoExistente.id);
+        if (itemEnCarrito) {
+            itemEnCarrito.precio = precio;
+        }
+
         const { estadoRegistro, elementoEliminado } = registrarEnHistorial(instrumentoExistente, "Stock actualizado");
 
         mostrarFeedback(
@@ -600,6 +606,11 @@ function quitarDelCarrito(idInstrumento) {
     itemCarrito.cantidad > 1
         ? itemCarrito.cantidad--
         : carritoCompras.splice(carritoCompras.indexOf(itemCarrito), 1);
+
+    if (carritoCompras.length === 0) {
+        descuentoActivo = 0;
+        inputCupon.value = "";
+    }
 
     guardarEstadoEnStorage();
     mostrarFeedback(`Se quitó 1 unidad de "${itemCarrito.nombre}" del carrito.`, "info");
@@ -711,6 +722,11 @@ async function eliminarInstrumento(idInstrumento) {
 
     const indiceCarrito = carritoCompras.findIndex((item) => item.id === idInstrumento);
     indiceCarrito !== -1 && carritoCompras.splice(indiceCarrito, 1);
+
+    if (carritoCompras.length === 0) {
+        descuentoActivo = 0;
+        inputCupon.value = "";
+    }
 
     guardarEstadoEnStorage();
     mostrarFeedback(`Se eliminó "${nombre}" (ID #${id}) del catálogo y del almacenamiento local.`, "info");

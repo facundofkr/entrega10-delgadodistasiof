@@ -1,15 +1,15 @@
 :root {
-    --fondo-pagina: #0f0179;
-    --fondo-tarjeta: #1e293b;
-    --fondo-item: #0f172a;
-    --borde-suave: #334155;
-    --texto-principal: #f1f5f9;
-    --texto-secundario: #94a3b8;
-    --primario: #3b82f6;
+    --fondo-pagina: #e9e7e7;
+    --fondo-tarjeta: #d6d2d1;
+    --fondo-item: #e6e3e3;
+    --borde-suave: #3468b1;
+    --texto-principal: #000407;
+    --texto-secundario: #080808;
+    --primario: #21835a;
     --primario-hover: #2563eb;
     --exito: #10b981;
-    --exito-hover: #059669;
-    --advertencia: #f59e0b;
+    --exito-hover: #007953;
+    --advertencia: #aa6e06;
     --peligro: #ef4444;
     --peligro-hover: #dc2626;
 }
@@ -26,10 +26,6 @@ body {
     color: var(--texto-principal);
     line-height: 1.5;
     padding: 24px 16px 48px;
-}
-
-.oculto {
-    display: none !important;
 }
 
 .encabezado {
@@ -70,7 +66,7 @@ body {
 }
 
 .contenido-promo strong {
-    color: #fbbf24;
+    color: var(--advertencia);
     font-size: 0.98rem;
 }
 
@@ -161,11 +157,11 @@ button:disabled {
 
 .btn-secundario {
     background-color: var(--borde-suave);
-    color: var(--texto-principal);
+    color: #ffffff;
 }
 
 .btn-secundario:hover:not(:disabled) {
-    background-color: #475569;
+    background-color: #254e8a;
 }
 
 .btn-peligro {
@@ -206,9 +202,9 @@ button:disabled {
     padding: 16px;
     margin-bottom: 14px;
     border-radius: 8px;
-    border: 1px dashed var(--primario);
-    background-color: rgba(59, 130, 246, 0.12);
-    color: #93c5fd;
+    border: 1px dashed var(--borde-suave);
+    background-color: rgba(52, 104, 177, 0.12);
+    color: #1e40af;
     font-weight: 600;
 }
 
@@ -316,17 +312,17 @@ button:disabled {
 
 .estado-disponible {
     background-color: rgba(16, 185, 129, 0.2);
-    color: #34d399;
+    color: #047857;
 }
 
 .estado-pocas {
     background-color: rgba(245, 158, 11, 0.2);
-    color: #fbbf24;
+    color: #92400e;
 }
 
 .estado-agotado {
     background-color: rgba(239, 68, 68, 0.2);
-    color: #f87171;
+    color: #b91c1c;
 }
 
 .datos-instrumento p {
@@ -341,7 +337,7 @@ button:disabled {
 .precio-destacado {
     font-size: 1.15rem;
     font-weight: 700;
-    color: #60a5fa;
+    color: #1d4ed8;
     margin-top: 4px;
 }
 
@@ -394,7 +390,7 @@ button:disabled {
 
 .subtotal-item {
     font-weight: 700;
-    color: #34d399;
+    color: var(--exito-hover);
 }
 
 .resumen-carrito {
@@ -410,7 +406,7 @@ button:disabled {
 }
 
 .resumen-carrito strong {
-    color: #34d399;
+    color: var(--exito-hover);
     font-size: 1.25rem;
 }
 
@@ -435,4 +431,8 @@ button:disabled {
     padding: 6px 12px;
     font-size: 0.86rem;
     color: var(--texto-secundario);
+}
+
+.oculto {
+    display: none;
 }
