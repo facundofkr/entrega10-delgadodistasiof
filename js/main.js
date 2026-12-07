@@ -3,10 +3,10 @@ const urlCatalogoJson = "./data/instrumentos.json";
 const claveCatalogo = "bateroLocoCatalogoFinal";
 const claveCarrito = "bateroLocoCarritoFinal";
 const claveHistorial = "bateroLocoHistorialFinal";
-const codigoCuponValido = "BATERO20";
-const porcentajeCupon = 20;
+const codigoCuponValido = "BATERO10";
+const porcentajeCupon = 10;
 const cotizacionDolarHoy = 1700;
-const historialBase = ["Batería", "Bajo", "Guitarra", "Violín", "Accesorios"];
+const limiteHistorial = 20;
 
 // Definición de la clase Instrumento
 class Instrumento {
@@ -201,8 +201,11 @@ const procesarCompraAsincrona = (listaCarrito, porcentajeDescuento) =>
             const descuento = subtotal * (porcentajeDescuento / 100);
             const totalFinal = subtotal - descuento;
             const numeroOrden = "BL-" + Math.floor(1000 + Math.random() * 9000);
+            const detalleProductos = listaCarrito
+                .map(({ nombre, cantidad }) => `${cantidad}x ${nombre}`)
+                .join(", ");
 
-            resolve({ numeroOrden, unidades, totalFinal, descuento });
+            resolve({ numeroOrden, unidades, totalFinal, descuento, detalleProductos });
         }, 900);
     });
 
@@ -218,7 +221,7 @@ function guardarEstadoEnStorage() {
 // Estado en memoria de la aplicación
 let catalogoInstrumentos = [];
 let carritoCompras = [];
-let historialInstrumentos = [...historialBase];
+let historialInstrumentos = [];
 let proximoId = 1;
 let descuentoActivo = 0;
 
@@ -262,24 +265,30 @@ function programarAvisoPromocional() {
     }, 3000);
 }
 
-function registrarEnHistorial({ nombre, categoria, precio }, accion) {
-    const estadoRegistro = historialInstrumentos.includes(categoria)
-        ? "Categoría previa en posición " + historialInstrumentos.indexOf(categoria)
-        : "Nuevo ingreso";
+function registrarEnHistorial(textoRegistro, prefijoAgrupable = "") {
+    if (prefijoAgrupable !== "" && historialInstrumentos[0]?.startsWith(prefijoAgrupable)) {
+        historialInstrumentos.splice(0, 1, textoRegistro);
+        return { estadoRegistro: "Registro actualizado", elementoEliminado: null };
+    }
 
-    historialInstrumentos.unshift(categoria);
-    const elementoEliminado = historialInstrumentos.pop();
+    const estadoRegistro = historialInstrumentos.includes(textoRegistro)
+        ? "Registro previo en posición " + historialInstrumentos.indexOf(textoRegistro)
+        : "Nuevo registro";
 
-    historialInstrumentos.splice(
-        0,
-        1,
-        `${accion}: ${nombre} (${formatearPrecio(precio)})`
-    );
+    historialInstrumentos.unshift(textoRegistro);
+    const elementoEliminado = historialInstrumentos.length > limiteHistorial
+        ? historialInstrumentos.pop()
+        : null;
 
     return { estadoRegistro, elementoEliminado };
 }
 
 function renderizarHistorial(listaRegistros) {
+    if (listaRegistros.length === 0) {
+        listaHistorial.innerHTML = `<li class="mensaje-vacio">Todavía no hay compras ni movimientos registrados.</li>`;
+        return;
+    }
+
     let contenido = "";
 
     for (const registro of listaRegistros) {
@@ -471,7 +480,7 @@ async function inicializarTienda() {
             : [...catalogoRemoto];
 
         carritoCompras = leerStorageSeguro(claveCarrito, []);
-        historialInstrumentos = leerStorageSeguro(claveHistorial, [...historialBase]);
+        historialInstrumentos = leerStorageSeguro(claveHistorial, []);
         proximoId = obtenerProximoId(catalogoInstrumentos);
 
         guardarEstadoEnStorage();
@@ -480,7 +489,7 @@ async function inicializarTienda() {
     } catch (error) {
         catalogoInstrumentos = [];
         carritoCompras = [];
-        historialInstrumentos = [...historialBase];
+        historialInstrumentos = [];
         proximoId = 1;
 
         mostrarFeedback(`Error al cargar los productos: ${error.message}`, "error");
@@ -531,10 +540,13 @@ function manejarEnvioFormulario(event) {
             itemEnCarrito.precio = precio;
         }
 
-        const { estadoRegistro, elementoEliminado } = registrarEnHistorial(instrumentoExistente, "Stock actualizado");
+        const { estadoRegistro, elementoEliminado } = registrarEnHistorial(
+            `Stock actualizado: ${instrumentoExistente.nombre} (${formatearPrecio(precio)})`
+        );
+        const detalleEliminado = elementoEliminado ? ` | Salió del historial: ${elementoEliminado}` : "";
 
         mostrarFeedback(
-            `Actualizado: ${instrumentoExistente.obtenerResumen()} | ${estadoRegistro} | Salió del historial: ${elementoEliminado}.`,
+            `Actualizado: ${instrumentoExistente.obtenerResumen()} | ${estadoRegistro}${detalleEliminado}.`,
             "exito"
         );
         mostrarToast(`Stock actualizado: ${instrumentoExistente.nombre}`, "exito");
@@ -551,10 +563,13 @@ function manejarEnvioFormulario(event) {
         proximoId++;
 
         catalogoInstrumentos.push(nuevoInstrumento);
-        const { estadoRegistro, elementoEliminado } = registrarEnHistorial(nuevoInstrumento, "Nuevo");
+        const { estadoRegistro, elementoEliminado } = registrarEnHistorial(
+            `Nuevo: ${nuevoInstrumento.nombre} (${formatearPrecio(precio)})`
+        );
+        const detalleEliminado = elementoEliminado ? ` | Salió del historial: ${elementoEliminado}` : "";
 
         mostrarFeedback(
-            `Agregado: ${nuevoInstrumento.obtenerResumen()} | ${estadoRegistro} | Salió del historial: ${elementoEliminado}.`,
+            `Agregado: ${nuevoInstrumento.obtenerResumen()} | ${estadoRegistro}${detalleEliminado}.`,
             "exito"
         );
         mostrarToast(`Agregado al catálogo: ${nuevoInstrumento.nombre}`, "exito");
@@ -582,12 +597,19 @@ function agregarAlCarrito(idInstrumento) {
 
     const itemExistente = carritoCompras.find((item) => item.id === idInstrumento);
     const { id, nombre, categoria, precio } = instrumento;
+    let cantidadActual = 1;
 
-    itemExistente
-        ? itemExistente.cantidad++
-        : carritoCompras.push({ id, nombre, categoria, precio, cantidad: 1 });
+    if (itemExistente) {
+        itemExistente.cantidad++;
+        cantidadActual = itemExistente.cantidad;
+    } else {
+        carritoCompras.push({ id, nombre, categoria, precio, cantidad: 1 });
+    }
 
-    registrarEnHistorial(instrumento, "Al carrito");
+    registrarEnHistorial(
+        `Al carrito: ${nombre} x${cantidadActual} (${formatearPrecio(precio * cantidadActual)})`,
+        `Al carrito: ${nombre}`
+    );
     guardarEstadoEnStorage();
     mostrarFeedback(`Se agregó "${nombre}" (${formatearPrecio(precio)}) al carrito.`, "exito");
     mostrarToast(`+1 ${nombre} añadido al carrito`, "exito");
@@ -676,12 +698,16 @@ async function finalizarCompra() {
     mostrarFeedback("Procesando tu operación de compra...", "info");
 
     try {
-        const { numeroOrden, unidades, totalFinal, descuento } = await procesarCompraAsincrona(
+        const { numeroOrden, unidades, totalFinal, descuento, detalleProductos } = await procesarCompraAsincrona(
             carritoCompras,
             descuentoActivo
         );
         const detalleAhorro = descuento > 0 ? ` (ahorraste ${formatearPrecio(descuento)})` : "";
         const mensajeExito = `Orden ${numeroOrden}: ${unidades} instrumento(s) por ${formatearPrecio(totalFinal)}${detalleAhorro}.`;
+
+        registrarEnHistorial(
+            `Compra ${numeroOrden}: ${detalleProductos} | Total: ${formatearPrecio(totalFinal)}`
+        );
 
         carritoCompras.splice(0, carritoCompras.length);
         descuentoActivo = 0;
@@ -728,6 +754,7 @@ async function eliminarInstrumento(idInstrumento) {
         inputCupon.value = "";
     }
 
+    registrarEnHistorial(`Eliminado: ${nombre} (ID #${id})`);
     guardarEstadoEnStorage();
     mostrarFeedback(`Se eliminó "${nombre}" (ID #${id}) del catálogo y del almacenamiento local.`, "info");
     mostrarToast(`Eliminado: ${nombre}`, "info");
